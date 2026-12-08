@@ -9,9 +9,9 @@ export type College = { name: string; weight: number; ballots: number[][] };
 export type Election = { departments: string[]; colleges: College[] };
 
 export type Line = {
+  averagePart: Fraction;
   median: Fraction;
   medianPart: Fraction;
-  squaresPart: Fraction;
   share: Fraction;
 };
 
@@ -23,7 +23,7 @@ export type Result = {
   generalBudget: Line & { shareAfterFloor: Fraction };
 };
 
-type Row = { weight: Fraction; gives: Fraction[]; squares: Fraction[] };
+type Row = { weight: Fraction; gives: Fraction[] };
 
 const toRow = (percentages: number[], count: number, weight: Fraction, where: string): Row => {
   if (percentages.length !== count) throw new Error(`${where}: expected ${count} percentages, got ${percentages.length}`);
@@ -31,11 +31,8 @@ const toRow = (percentages: number[], count: number, weight: Fraction, where: st
     if (!Number.isInteger(p) || p < 0 || p > FULL) throw new Error(`${where}: ${p} is not a whole percentage from 0 to ${FULL}`);
   const total = percentages.reduce((a, p) => a + p, 0);
   const divisor = Math.max(total, FULL);
-  const departments = percentages.map((p) => frac(p, divisor));
-  const gives = [...departments, sub(ONE, sum(departments))];
-  const squared = gives.map((g) => mul(g, g));
-  const squaredTotal = sum(squared);
-  return { weight, gives, squares: squared.map((s) => div(s, squaredTotal)) };
+  const gives = percentages.map((p) => frac(p, divisor));
+  return { weight, gives: [...gives, sub(ONE, sum(gives))] };
 };
 
 const toRows = (election: Election): Row[] => {
@@ -63,8 +60,8 @@ export const count = (election: Election): Result => {
   const names = election.departments;
   if (new Set(names).size !== names.length) throw new Error("department names must be unique");
   const rows = toRows(election);
-  const none: Line = { median: ZERO, medianPart: ZERO, squaresPart: ZERO, share: ZERO };
-  const all: Line = { median: ONE, medianPart: ONE, squaresPart: ONE, share: ONE };
+  const none: Line = { averagePart: ZERO, median: ZERO, medianPart: ZERO, share: ZERO };
+  const all: Line = { averagePart: ONE, median: ONE, medianPart: ONE, share: ONE };
   if (!rows.length)
     return {
       ballotsCounted: 0,
@@ -79,9 +76,9 @@ export const count = (election: Election): Result => {
   const medians = Array.from({ length: columns }, (_, c) => weightedMedian(rows, c, half));
   const medianTotal = sum(medians);
   for (let c = 0; c < columns; c++) {
-    const squaresPart = div(sum(rows.map((r) => mul(r.weight, r.squares[c]))), weightTotal);
-    const medianPart = isZero(medianTotal) ? squaresPart : div(medians[c], medianTotal);
-    lines.push({ median: medians[c], medianPart, squaresPart, share: div(add(medianPart, squaresPart), TWO) });
+    const averagePart = div(sum(rows.map((r) => mul(r.weight, r.gives[c]))), weightTotal);
+    const medianPart = isZero(medianTotal) ? averagePart : div(medians[c], medianTotal);
+    lines.push({ averagePart, median: medians[c], medianPart, share: div(add(averagePart, medianPart), TWO) });
   }
 
   const departmentLines = lines.slice(0, names.length);
