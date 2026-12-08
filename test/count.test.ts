@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readBelenios } from "../src/belenios.ts";
 import { count } from "../src/count.ts";
-import { add, frac, toText } from "../src/fraction.ts";
+import { add, toText } from "../src/fraction.ts";
 
 const repeat = (ballot: number[], times: number) => Array.from({ length: times }, () => ballot);
 const one = (ballots: number[][]) => [{ name: "All", weight: 100, ballots }];
@@ -52,12 +52,22 @@ test("the weighted median is the smallest rating reaching half of the weight", (
 test("if every median is zero the median part equals the squares part", () => {
   const r = count({ departments: ["A", "B", "C"], colleges: one([[10, 0, 0], [0, 10, 0], [0, 0, 5], [0, 0, 5]]) });
   assert.deepEqual(r.departments.map((d) => d.median), [0, 0, 0]);
-  assert.deepEqual(shares(r), ["2/5", "2/5", "1/5"]);
+  assert.deepEqual(shares(r), ["13/40", "13/40", "13/80"]);
+  assert.equal(toText(r.generalBudgetShare), "3/16");
+});
+
+test("what ballots do not give to departments stays in the general budget", () => {
+  const r = count({ departments: ["A", "B", "C"], colleges: one([...repeat([10, 0, 0], 5), ...repeat([0, 5, 0], 3), ...repeat([0, 0, 0], 2)]) });
+  assert.deepEqual(r.departments.map((d) => toText(d.squaresPart)), ["1/2", "3/40", "0"]);
+  assert.equal(toText(r.generalBudgetSquaresPart), "17/40");
+  assert.deepEqual(shares(r), ["63/92", "189/1840", "0"]);
+  assert.equal(toText(r.generalBudgetShare), "17/80");
 });
 
 test("a ballot of low ratings shares out less than a ballot with a 10", () => {
   const r = count({ departments: ["A", "B"], colleges: one([[10, 0], [0, 5]]) });
-  assert.deepEqual(r.departments.map((d) => toText(d.squaresPart)), ["4/5", "1/5"]);
+  assert.deepEqual(r.departments.map((d) => toText(d.squaresPart)), ["1/2", "1/8"]);
+  assert.equal(toText(r.generalBudgetSquaresPart), "3/8");
 });
 
 test("squares that add up to 100 or less are not scaled", () => {
@@ -67,7 +77,7 @@ test("squares that add up to 100 or less are not scaled", () => {
 
 test("if no ballot rates anything above 0 the half stays in the general budget", () => {
   const r = count({ departments: ["A", "B"], colleges: one([[0, 0], [0, 0]]) });
-  assert.equal(r.staysInGeneralBudget, true);
+  assert.equal(toText(r.generalBudgetShare), "1");
   assert.deepEqual(shares(r), ["0", "0"]);
 });
 
@@ -94,7 +104,8 @@ test("Belenios grades become ratings, blank ballots abstain, other values are in
   assert.equal(read.invalid.length, 3);
 });
 
-test("shares always add up to one", () => {
-  const r = count({ departments: ["A", "B", "C"], colleges: one([[7, 3, 1], [0, 9, 9], [10, 0, 2], [4, 4, 4]]) });
-  assert.equal(toText(r.departments.map((d) => d.share).reduce(add, frac(0))), "1");
+test("the departments and the general budget always add up to one", () => {
+  const r = count({ departments: ["A", "B", "C"], colleges: one([[7, 3, 1], [0, 9, 9], [10, 0, 2], [4, 4, 4], [2, 0, 0]]) });
+  assert.equal(toText(r.departments.map((d) => d.share).reduce(add, r.generalBudgetShare)), "1");
+  assert.equal(toText(r.departments.map((d) => d.shareAfterFloor).reduce(add, r.generalBudgetShare)), "1");
 });

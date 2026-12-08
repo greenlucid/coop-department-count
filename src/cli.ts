@@ -33,7 +33,8 @@ if (json) {
     JSON.stringify(
       {
         ballotsCounted: result.ballotsCounted,
-        staysInGeneralBudget: result.staysInGeneralBudget,
+        generalBudgetSquaresPart: toText(result.generalBudgetSquaresPart),
+        generalBudgetShare: toText(result.generalBudgetShare),
         notes,
         departments: result.departments.map((d) => ({
           department: d.department,
@@ -52,12 +53,12 @@ if (json) {
 } else {
   for (const n of notes) console.log(n);
   console.log(`Ballots counted: ${result.ballotsCounted}`);
-  if (result.staysInGeneralBudget) console.log("No ballot rates any department above 0: the departments' half stays in the general budget.");
   const rows = [
     ["Department", "Median", "Median part", "Squares part", "Share", "After the 1% floor"],
     ...result.departments.map((d) => [d.department, String(d.median), pct(d.medianPart), pct(d.squaresPart), pct(d.share), d.created ? pct(d.shareAfterFloor) : "not created"]),
+    ["General budget", "", "", pct(result.generalBudgetSquaresPart), pct(result.generalBudgetShare), pct(result.generalBudgetShare)],
   ];
   const widths = rows[0].map((_, i) => Math.max(...rows.map((r) => r[i].length)));
   for (const r of rows) console.log(r.map((c, i) => c.padEnd(widths[i])).join("  "));
-  console.log("Exact shares: " + result.departments.map((d) => `${d.department} ${toText(d.share)}`).join(", "));
+  console.log("Exact shares: " + [...result.departments.map((d) => `${d.department} ${toText(d.share)}`), `General budget ${toText(result.generalBudgetShare)}`].join(", "));
 }

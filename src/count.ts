@@ -1,4 +1,6 @@
-import { type Fraction, ZERO, add, cmp, div, frac, isZero, mul, sum } from "./fraction.ts";
+import { type Fraction, ZERO, add, cmp, div, frac, isZero, mul, sub, sum } from "./fraction.ts";
+
+const ONE = frac(1);
 
 export const MAX_RATING = 10;
 export const FULL_BALLOT = 100;
@@ -19,7 +21,8 @@ export type DepartmentResult = {
 
 export type Result = {
   ballotsCounted: number;
-  staysInGeneralBudget: boolean;
+  generalBudgetSquaresPart: Fraction;
+  generalBudgetShare: Fraction;
   departments: DepartmentResult[];
 };
 
@@ -82,25 +85,29 @@ export const count = (election: Election): Result => {
     created: false,
     shareAfterFloor: ZERO,
   });
-  if (!ballots.length) return { ballotsCounted: 0, staysInGeneralBudget: true, departments: names.map(empty) };
+  if (!ballots.length) return { ballotsCounted: 0, generalBudgetSquaresPart: ONE, generalBudgetShare: ONE, departments: names.map(empty) };
 
-  const half = div(sum(ballots.map((b) => b.weight)), frac(2));
+  const weightTotal = sum(ballots.map((b) => b.weight));
+  const half = div(weightTotal, frac(2));
   const medians = names.map((_, i) => weightedMedian(ballots, i, half));
   const given = percentGiven(ballots, names.length);
   const givenTotal = sum(given);
   if (isZero(givenTotal))
-    return { ballotsCounted: ballots.length, staysInGeneralBudget: true, departments: names.map((d, i) => ({ ...empty(d), median: medians[i] })) };
+    return { ballotsCounted: ballots.length, generalBudgetSquaresPart: ONE, generalBudgetShare: ONE, departments: names.map((d, i) => ({ ...empty(d), median: medians[i] })) };
 
   const medianTotal = medians.reduce((a, m) => a + m, 0);
-  const squaresParts = given.map((g) => div(g, givenTotal));
-  const medianParts = medians.map((m, i) => (medianTotal ? frac(m, medianTotal) : squaresParts[i]));
+  const squaresParts = given.map((g) => div(g, weightTotal));
+  const medianParts = medians.map((m, i) => (medianTotal ? frac(m, medianTotal) : div(given[i], givenTotal)));
   const shares = names.map((_, i) => div(add(medianParts[i], squaresParts[i]), frac(2)));
   const created = shares.map((s) => cmp(s, FLOOR) >= 0);
   const createdTotal = sum(shares.filter((_, i) => created[i]));
+  const departmentsTotal = sum(shares);
+  const noneCreated = isZero(createdTotal);
 
   return {
     ballotsCounted: ballots.length,
-    staysInGeneralBudget: false,
+    generalBudgetSquaresPart: sub(ONE, sum(squaresParts)),
+    generalBudgetShare: noneCreated ? ONE : sub(ONE, departmentsTotal),
     departments: names.map((department, i) => ({
       department,
       median: medians[i],
@@ -108,7 +115,7 @@ export const count = (election: Election): Result => {
       squaresPart: squaresParts[i],
       share: shares[i],
       created: created[i],
-      shareAfterFloor: created[i] ? div(shares[i], createdTotal) : ZERO,
+      shareAfterFloor: created[i] ? div(mul(shares[i], departmentsTotal), createdTotal) : ZERO,
     })),
   };
 };

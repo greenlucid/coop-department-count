@@ -18,6 +18,7 @@ export const frac = (n: bigint | number, d: bigint | number = 1n): Fraction => {
 
 export const ZERO = frac(0);
 export const add = (a: Fraction, b: Fraction): Fraction => frac(a.n * b.d + b.n * a.d, a.d * b.d);
+export const sub = (a: Fraction, b: Fraction): Fraction => frac(a.n * b.d - b.n * a.d, a.d * b.d);
 export const mul = (a: Fraction, b: Fraction): Fraction => frac(a.n * b.n, a.d * b.d);
 export const div = (a: Fraction, b: Fraction): Fraction => frac(a.n * b.d, a.d * b.n);
 export const cmp = (a: Fraction, b: Fraction): number => {

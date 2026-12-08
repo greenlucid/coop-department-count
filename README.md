@@ -10,13 +10,13 @@ Each ballot carries its college's weight divided by the number of ballots cast i
 
 For each department:
 
-1. **Median part.** Take the weighted median of the ratings the department received: the smallest rating such that the ballots giving at most that rating carry at least half of the total weight. Divide each department's median by the sum of all medians. If every median is zero, the median part equals the squares part.
-2. **Squares part.** Each ballot shares out at most 100%. On each ballot, square each rating and read the square as a percentage, so a 10 gives 100% and a 5 gives 25%. If the percentages add up to 100% or less, each department receives its percentage. If they add up to more, each is divided by their sum, so that they add up to 100%. A ballot with a 10 on it therefore shares out exactly 100%, however many departments it rates; a ballot of lower ratings may share out less. A department's squares part is the weighted sum of the percentages it receives, divided by the same sum for all departments.
-3. **Share.** Half the median part plus half the squares part.
+1. **Median part.** Take the weighted median of the ratings the department received: the smallest rating such that the ballots giving at most that rating carry at least half of the total weight. Divide each department's median by the sum of all medians. If every median is zero, the median part is shared among the departments in proportion to what the ballots give them under the squares part.
+2. **Squares part.** Each ballot shares out exactly 100%, among the departments and the general budget. On each ballot, square each rating and read the square as a percentage, so a 10 gives 100% and a 5 gives 25%. If the percentages add up to more than 100%, each is divided by their sum, so that they add up to 100%. If they add up to less, the ballot gives the rest to the general budget. A ballot with a 10 on it therefore gives everything to departments; a ballot that rates every department 0 gives everything to the general budget. A department's squares part is the weighted average of the percentages the ballots give it. The general budget's squares part is the weighted average of what the ballots give it.
+3. **Share.** A department's share is half its median part plus half its squares part. Half of the general budget's squares part is the share that stays in the general budget.
 
-If no ballot rates any department above 0, nothing is shared out.
+If no ballot gives any department anything, everything stays in the general budget.
 
-A department whose share is below 1% is not created; its share goes to the others in proportion to theirs. The program prints the shares before and after this floor.
+A department whose share is below 1% is not created; its share goes to the other departments in proportion to theirs. The program prints the shares before and after this floor.
 
 ### Example
 
@@ -71,7 +71,7 @@ Each college gives its weight and either:
 2. Add one question of the type "grade the propositions". The propositions are the departments, in the same order as in the input file.
 3. Give it eleven grades, labelled 10, 9, 8, down to 0, with 10 at the top.
 4. Allow the blank vote. A blank vote is an abstention.
-5. Tell voters to give at least one department a 10, so that their ballot counts in full.
+5. Tell voters that a ballot gives the general budget whatever it does not give to departments, and that a ballot with at least one 10 gives everything to departments. A ballot that rates every department 0 is not a blank vote.
 
 When the election closes, Belenios shuffles the ballots in a verifiable way, decrypts them and publishes them in random order, so no ballot can be linked to a voter. It records the top grade as 1 and the bottom grade as 11. The program turns a recorded grade g into the rating 11 − g, drops blank ballots (all zeros), and lists any other ballot as invalid without counting it.
 
