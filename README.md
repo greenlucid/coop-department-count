@@ -16,9 +16,9 @@ Every ballot therefore shares out exactly 100%, among the departments and the ge
 
 Each ballot carries its college's weight divided by the number of ballots cast in that college. The general budget is counted like a department.
 
-1. **Average part.** For each department, and for the general budget, take the weighted average of the percentages the ballots give it. The average parts add up to 100%.
-2. **Median part.** For each department, and for the general budget, take the weighted median of the percentages the ballots give it: the smallest percentage such that the ballots giving at most that percentage carry at least half of the total weight. Divide each median by the sum of all the medians. If every median is zero, the median part equals the average part.
-3. **Share.** Half the average part plus half the median part. The general budget's share stays in the general budget.
+1. **Median part.** For each department, and for the general budget, take the weighted median of the percentages the ballots give it: the smallest percentage such that the ballots giving at most that percentage carry at least half of the total weight. Divide each median by the sum of all the medians. If every median is zero, the median part equals the squares part.
+2. **Squares part.** On each ballot, square each percentage, the general budget's included, and scale the squares so that they add up to 100% again. A ballot that gives 80% and 20% counts as about 94% and 6%; a ballot that gives 50% and 50% still counts as 50% and 50%. For each department, and for the general budget, take the weighted average of these scaled squares.
+3. **Share.** Half the median part plus half the squares part. The general budget's share stays in the general budget.
 
 A department whose share is below 1% is not created; its share goes to the other departments in proportion to theirs. The program prints the shares before and after this floor.
 
@@ -26,11 +26,11 @@ A department whose share is below 1% is not created; its share goes to the other
 
 Three departments. 60% of the weight gives A 50% and B 50%. 40% gives C 100%.
 
-| | Average part | Median part | Share |
+| | Median part | Squares part | Share |
 | --- | --- | --- | --- |
-| A | 30% | 50% | 40% |
-| B | 30% | 50% | 40% |
-| C | 40% | 0% | 20% |
+| A | 50% | 30% | 40% |
+| B | 50% | 30% | 40% |
+| C | 0% | 40% | 20% |
 | General budget | 0% | 0% | 0% |
 
 ## Run it
@@ -86,7 +86,7 @@ Published ballots are anonymous, but they are whole ballots. In a college with v
 
 ## Check it by hand
 
-The count is an average and a median. `examples/resolution-example.json` reproduces the table above, and `test/count.test.ts` holds the cases the program is checked against.
+The count is a median and an average of squares. `examples/resolution-example.json` reproduces the table above, and `test/count.test.ts` holds the cases the program is checked against.
 
 ## Licence
 

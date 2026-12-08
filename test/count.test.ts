@@ -8,35 +8,42 @@ const repeat = (ballot: number[], times: number) => Array.from({ length: times }
 const one = (ballots: number[][]) => [{ name: "All", weight: 100, ballots }];
 type R = ReturnType<typeof count>;
 const shares = (r: R) => [...r.departments.map((d) => toText(d.share)), toText(r.generalBudget.share)];
-const averages = (r: R) => [...r.departments.map((d) => toText(d.averagePart)), toText(r.generalBudget.averagePart)];
+const squares = (r: R) => [...r.departments.map((d) => toText(d.squaresPart)), toText(r.generalBudget.squaresPart)];
 const medianParts = (r: R) => [...r.departments.map((d) => toText(d.medianPart)), toText(r.generalBudget.medianPart)];
 
 test("the example in the resolution", () => {
   const r = count({ departments: ["A", "B", "C"], colleges: one([...repeat([50, 50, 0], 60), ...repeat([0, 0, 100], 40)]) });
-  assert.deepEqual(averages(r), ["3/10", "3/10", "2/5", "0"]);
+  assert.deepEqual(squares(r), ["3/10", "3/10", "2/5", "0"]);
   assert.deepEqual(medianParts(r), ["1/2", "1/2", "0", "0"]);
   assert.deepEqual(shares(r), ["2/5", "2/5", "1/5", "0"]);
 });
 
-test("100% to one department each gives the proportional count in the average part", () => {
+test("100% to one department each gives the proportional count in the squares part", () => {
   const r = count({ departments: ["A", "B"], colleges: one([...repeat([100, 0], 55), ...repeat([0, 100], 45)]) });
-  assert.deepEqual(averages(r), ["11/20", "9/20", "0"]);
+  assert.deepEqual(squares(r), ["11/20", "9/20", "0"]);
 });
 
 test("percentages that add up to more than 100% are scaled down", () => {
   const r = count({ departments: ["A", "B", "C"], colleges: one([[100, 100, 0], [60, 30, 30]]) });
-  assert.deepEqual(averages(r), ["1/2", "3/8", "1/8", "0"]);
+  assert.deepEqual(r.departments.map((d) => toText(d.median)), ["1/2", "1/4", "0"]);
+  assert.deepEqual(squares(r), ["7/12", "1/3", "1/12", "0"]);
+});
+
+test("squares favour what a ballot backs most and leave an even split even", () => {
+  assert.deepEqual(squares(count({ departments: ["A", "B"], colleges: one([[80, 20]]) })), ["16/17", "1/17", "0"]);
+  assert.deepEqual(squares(count({ departments: ["A", "B"], colleges: one([[50, 50]]) })), ["1/2", "1/2", "0"]);
+  assert.deepEqual(squares(count({ departments: ["A", "B"], colleges: one([[50, 0]]) })), ["1/2", "0", "1/2"]);
 });
 
 test("what a ballot leaves under 100% goes to the general budget", () => {
   const r = count({ departments: ["A", "B", "C"], colleges: one([...repeat([100, 0, 0], 5), ...repeat([0, 30, 0], 3), ...repeat([0, 0, 0], 2)]) });
-  assert.deepEqual(averages(r), ["1/2", "9/100", "0", "41/100"]);
-  assert.deepEqual(shares(r), ["1/2", "9/100", "0", "41/100"]);
+  assert.deepEqual(squares(r), ["1/2", "27/580", "0", "263/580"]);
+  assert.deepEqual(shares(r), ["1/2", "27/580", "0", "263/580"]);
 });
 
 test("the general budget has a median like a department", () => {
   const r = count({ departments: ["A", "B"], colleges: one([...repeat([50, 0], 6), ...repeat([100, 0], 4)]) });
-  assert.deepEqual(averages(r), ["7/10", "0", "3/10"]);
+  assert.deepEqual(squares(r), ["7/10", "0", "3/10"]);
   assert.deepEqual(medianParts(r), ["1/2", "0", "1/2"]);
   assert.deepEqual(shares(r), ["3/5", "0", "2/5"]);
 });
@@ -61,7 +68,7 @@ test("college weights are split among the ballots cast in each college", () => {
       { name: "Users", weight: 25, ballots: repeat([0, 100], 50) },
     ],
   });
-  assert.deepEqual(averages(r), ["2/5", "3/5", "0"]);
+  assert.deepEqual(squares(r), ["2/5", "3/5", "0"]);
   assert.deepEqual(r.departments.map((d) => toText(d.median)), ["0", "1"]);
 });
 
@@ -70,9 +77,9 @@ test("the weighted median is the smallest percentage reaching half of the weight
   assert.deepEqual(r.departments.map((d) => toText(d.median)), ["1/5", "1/5"]);
 });
 
-test("if every median is zero the median part equals the average part", () => {
+test("if every median is zero the median part equals the squares part", () => {
   const r = count({ departments: ["A", "B", "C"], colleges: one([[100, 0, 0], [0, 100, 0], [0, 0, 50], [0, 0, 50]]) });
-  assert.deepEqual(medianParts(r), averages(r));
+  assert.deepEqual(medianParts(r), squares(r));
   assert.deepEqual(shares(r), ["1/4", "1/4", "1/4", "1/4"]);
 });
 

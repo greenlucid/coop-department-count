@@ -27,7 +27,7 @@ const colleges: College[] = input.colleges.map((c) => {
 
 const result = count({ departments: input.departments, colleges });
 const pct = (f: Fraction) => (toNumber(f) * 100).toFixed(2) + "%";
-const exact = (l: Line) => ({ averagePart: toText(l.averagePart), median: toText(l.median), medianPart: toText(l.medianPart), share: toText(l.share) });
+const exact = (l: Line) => ({ median: toText(l.median), medianPart: toText(l.medianPart), squaresPart: toText(l.squaresPart), share: toText(l.share) });
 
 if (json) {
   console.log(
@@ -45,9 +45,9 @@ if (json) {
 } else {
   for (const n of notes) console.log(n);
   console.log(`Ballots counted: ${result.ballotsCounted}`);
-  const row = (name: string, l: Line, after: string) => [name, pct(l.averagePart), pct(l.median), pct(l.medianPart), pct(l.share), after];
+  const row = (name: string, l: Line, after: string) => [name, pct(l.median), pct(l.medianPart), pct(l.squaresPart), pct(l.share), after];
   const rows = [
-    ["", "Average part", "Median", "Median part", "Share", "After the 1% floor"],
+    ["", "Median", "Median part", "Squares part", "Share", "After the 1% floor"],
     ...result.departments.map((d) => row(d.department, d, d.created ? pct(d.shareAfterFloor) : "not created")),
     row("General budget", result.generalBudget, pct(result.generalBudget.shareAfterFloor)),
   ];
