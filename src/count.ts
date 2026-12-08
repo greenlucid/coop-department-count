@@ -1,6 +1,7 @@
 import { type Fraction, ZERO, add, cmp, div, frac, isZero, mul, sum } from "./fraction.ts";
 
 export const MAX_RATING = 10;
+export const BALLOT_POINTS = 100;
 export const FLOOR = frac(1, 100);
 
 export type College = { name: string; weight: number; ballots: number[][] };
@@ -55,14 +56,14 @@ const weightedMedian = (ballots: Weighted[], index: number, half: Fraction): num
   return MAX_RATING;
 };
 
-const squaresGiven = (ballots: Weighted[], count: number): Fraction[] => {
+const pointsGiven = (ballots: Weighted[], count: number): Fraction[] => {
   const given = Array.from({ length: count }, () => ZERO);
   for (const b of ballots) {
     const squares = b.ratings.map((r) => r * r);
     const total = squares.reduce((a, s) => a + s, 0);
-    if (!total) continue;
+    const divisor = Math.max(total, BALLOT_POINTS);
     squares.forEach((s, i) => {
-      given[i] = add(given[i], mul(b.weight, frac(s, total)));
+      given[i] = add(given[i], mul(b.weight, frac(s, divisor)));
     });
   }
   return given;
@@ -85,7 +86,7 @@ export const count = (election: Election): Result => {
 
   const half = div(sum(ballots.map((b) => b.weight)), frac(2));
   const medians = names.map((_, i) => weightedMedian(ballots, i, half));
-  const given = squaresGiven(ballots, names.length);
+  const given = pointsGiven(ballots, names.length);
   const givenTotal = sum(given);
   if (isZero(givenTotal))
     return { ballotsCounted: ballots.length, staysInGeneralBudget: true, departments: names.map((d, i) => ({ ...empty(d), median: medians[i] })) };

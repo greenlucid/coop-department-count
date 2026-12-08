@@ -11,7 +11,7 @@ Each ballot carries its college's weight divided by the number of ballots cast i
 For each department:
 
 1. **Median part.** Take the weighted median of the ratings the department received: the smallest rating such that the ballots giving at most that rating carry at least half of the total weight. Divide each department's median by the sum of all medians. If every median is zero, the median part equals the squares part.
-2. **Squares part.** On each ballot, square each rating and divide each square by the sum of the squares on that ballot. Every ballot therefore shares out the same total, however many departments it rates. A ballot that rates every department 0 shares out nothing. A department's squares part is the weighted sum of what the ballots give it, divided by the same sum for all departments.
+2. **Squares part.** Each ballot shares out at most 100 points. On each ballot, square each rating, so a 10 counts 100 and a 5 counts 25. If the squares add up to 100 or less, each department receives its square in points. If they add up to more, each department receives its square divided by that sum and multiplied by 100. A ballot with a 10 on it therefore shares out exactly 100 points, however many departments it rates; a ballot of lower ratings may share out less. A department's squares part is the weighted sum of the points it receives, divided by the same sum for all departments.
 3. **Share.** Half the median part plus half the squares part.
 
 If no ballot rates any department above 0, nothing is shared out.
@@ -71,6 +71,7 @@ Each college gives its weight and either:
 2. Add one question of the type "grade the propositions". The propositions are the departments, in the same order as in the input file.
 3. Give it eleven grades, labelled 10, 9, 8, down to 0, with 10 at the top.
 4. Allow the blank vote. A blank vote is an abstention.
+5. Tell voters to give at least one department a 10, so that their ballot counts in full.
 
 When the election closes, Belenios shuffles the ballots in a verifiable way, decrypts them and publishes them in random order, so no ballot can be linked to a voter. It records the top grade as 1 and the bottom grade as 11. The program turns a recorded grade g into the rating 11 − g, drops blank ballots (all zeros), and lists any other ballot as invalid without counting it.
 

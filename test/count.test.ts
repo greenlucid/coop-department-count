@@ -52,7 +52,17 @@ test("the weighted median is the smallest rating reaching half of the weight", (
 test("if every median is zero the median part equals the squares part", () => {
   const r = count({ departments: ["A", "B", "C"], colleges: one([[10, 0, 0], [0, 10, 0], [0, 0, 5], [0, 0, 5]]) });
   assert.deepEqual(r.departments.map((d) => d.median), [0, 0, 0]);
-  assert.deepEqual(shares(r), ["1/4", "1/4", "1/2"]);
+  assert.deepEqual(shares(r), ["2/5", "2/5", "1/5"]);
+});
+
+test("a ballot of low ratings shares out less than a ballot with a 10", () => {
+  const r = count({ departments: ["A", "B"], colleges: one([[10, 0], [0, 5]]) });
+  assert.deepEqual(r.departments.map((d) => toText(d.squaresPart)), ["4/5", "1/5"]);
+});
+
+test("squares that add up to 100 or less are not scaled", () => {
+  const r = count({ departments: ["A", "B"], colleges: one([[8, 6], [0, 10]]) });
+  assert.deepEqual(r.departments.map((d) => toText(d.squaresPart)), ["8/25", "17/25"]);
 });
 
 test("if no ballot rates anything above 0 the half stays in the general budget", () => {
