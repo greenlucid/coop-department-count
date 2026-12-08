@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { readBelenios } from "./belenios.ts";
-import { type College, count } from "./count.ts";
+import { type College, type Line, count } from "./count.ts";
 import { type Fraction, toNumber, toText } from "./fraction.ts";
 
 type CollegeInput = { name: string; weight: number; ballots?: number[][]; belenios?: number[][][] };
@@ -27,24 +27,16 @@ const colleges: College[] = input.colleges.map((c) => {
 
 const result = count({ departments: input.departments, colleges });
 const pct = (f: Fraction) => (toNumber(f) * 100).toFixed(2) + "%";
+const exact = (l: Line) => ({ averagePart: toText(l.averagePart), median: toText(l.median), medianPart: toText(l.medianPart), share: toText(l.share) });
 
 if (json) {
   console.log(
     JSON.stringify(
       {
         ballotsCounted: result.ballotsCounted,
-        generalBudgetSquaresPart: toText(result.generalBudgetSquaresPart),
-        generalBudgetShare: toText(result.generalBudgetShare),
         notes,
-        departments: result.departments.map((d) => ({
-          department: d.department,
-          median: d.median,
-          medianPart: toText(d.medianPart),
-          squaresPart: toText(d.squaresPart),
-          share: toText(d.share),
-          created: d.created,
-          shareAfterFloor: toText(d.shareAfterFloor),
-        })),
+        departments: result.departments.map((d) => ({ department: d.department, ...exact(d), created: d.created, shareAfterFloor: toText(d.shareAfterFloor) })),
+        generalBudget: { ...exact(result.generalBudget), shareAfterFloor: toText(result.generalBudget.shareAfterFloor) },
       },
       null,
       2,
@@ -53,12 +45,13 @@ if (json) {
 } else {
   for (const n of notes) console.log(n);
   console.log(`Ballots counted: ${result.ballotsCounted}`);
+  const row = (name: string, l: Line, after: string) => [name, pct(l.averagePart), pct(l.median), pct(l.medianPart), pct(l.share), after];
   const rows = [
-    ["Department", "Median", "Median part", "Squares part", "Share", "After the 1% floor"],
-    ...result.departments.map((d) => [d.department, String(d.median), pct(d.medianPart), pct(d.squaresPart), pct(d.share), d.created ? pct(d.shareAfterFloor) : "not created"]),
-    ["General budget", "", "", pct(result.generalBudgetSquaresPart), pct(result.generalBudgetShare), pct(result.generalBudgetShare)],
+    ["", "Average part", "Median", "Median part", "Share", "After the 1% floor"],
+    ...result.departments.map((d) => row(d.department, d, d.created ? pct(d.shareAfterFloor) : "not created")),
+    row("General budget", result.generalBudget, pct(result.generalBudget.shareAfterFloor)),
   ];
   const widths = rows[0].map((_, i) => Math.max(...rows.map((r) => r[i].length)));
   for (const r of rows) console.log(r.map((c, i) => c.padEnd(widths[i])).join("  "));
-  console.log("Exact shares: " + [...result.departments.map((d) => `${d.department} ${toText(d.share)}`), `General budget ${toText(result.generalBudgetShare)}`].join(", "));
+  console.log("Exact shares: " + [...result.departments.map((d) => `${d.department} ${toText(d.share)}`), `General budget ${toText(result.generalBudget.share)}`].join(", "));
 }
